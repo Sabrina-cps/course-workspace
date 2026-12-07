@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>评奖投票 · 《人工智能素养I（通用）》</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="vote-bg">
+
+<div class="bg-fx"></div>
+
+<div class="vote-page">
+  <div class="vote-top">
+    <img src="assets/logo.png" alt="四川大学图书馆">
+    <div class="en">AI LITERACY · AWARD VOTING</div>
+    <div class="vote-top-title">
+      《人工智能素养<em>I</em>（通用）》微展映
+    </div>
+  </div>
+
+  <div class="vote-card">
+    <span class="tag red" id="vTag">加载中</span>
+    <h1 id="vTitle">评奖投票</h1>
+    <p class="lead" id="vLead">正在读取投票信息…</p>
+
+    <div class="opt-list" id="opts"></div>
+    <button class="btn primary vote-submit hidden" id="submit">提交投票</button>
+    <div class="vote-msg" id="msg"></div>
+
+    <div class="vote-done hidden" id="done">
+      <div class="big">已投票</div>
+      <div class="hint" id="doneTip" style="margin-top:6px"></div>
+      <div class="result-list" id="results" style="margin-top:18px;text-align:left"></div>
+    </div>
+  </div>
+
+  <div class="vote-foot">每个奖项每台手机限投一次 · 匿名投票</div>
+</div>
+
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script src="assets/cloud.js"></script>
+<script src="assets/vote.js"></script>
+</body>
+</html>

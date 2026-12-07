@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "kdf": {
+    "algo": "PBKDF2-SHA256",
+    "iters": 300000,
+    "salt": "c9ff8ad55c61a2dcb1d0eab1feba9bf3"
+  },
+  "canary": "scu-ai-literacy-gate-ok",
+  "files": {
+    "canary": {
+      "size": 51
+    },
+    "index.html": {
+      "size": 36701
+    },
+    "video.html": {
+      "size": 3793
+    },
+    "assets/app.js": {
+      "size": 34805
+    },
+    "assets/logo.png": {
+      "size": 35101
+    },
+    "assets/seal.png": {
+      "size": 14147
+    },
+    "assets/cover-desktop.jpg": {
+      "size": 166774
+    },
+    "assets/cover-mobile.jpg": {
+      "size": 178176
+    },
+    "media/training.mp4": {
+      "size": 39475823
+    }
+  }
+}

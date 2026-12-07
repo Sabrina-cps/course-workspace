@@ -1,0 +1,81 @@
+/* 解锁门样式（公开，无内容） */
+:root {
+  --red: #c01828; --red-2: #a5131f;
+  --blue: #1d4a86;
+  --ink: #18202f; --ink-2: #3c4658; --ink-3: #8a94a6;
+  --paper: #f4f1ea; --white: #fff;
+  --line: #ddd8cd; --line-2: #cfc9bb;
+  --red-soft: #fdeef0; --red-soft2: #fbe3e6;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink); background: var(--paper);
+  display: grid; place-items: center;
+}
+.bg-fx {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(720px 380px at 88% -8%, rgba(29, 74, 134, 0.1), transparent 60%),
+    radial-gradient(560px 320px at -6% 104%, rgba(192, 24, 40, 0.09), transparent 60%);
+}
+.gate { position: relative; z-index: 1; width: 100%; padding: 24px; display: grid; place-items: center; }
+.gate-card {
+  width: 100%; max-width: 380px; text-align: center;
+  background: var(--white); border: 1px solid var(--line); border-radius: 8px;
+  border-top: 4px solid var(--red);
+  padding: 38px 34px 30px;
+  box-shadow: 0 16px 44px rgba(40, 40, 30, 0.12);
+}
+.gate-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 11px; letter-spacing: 0.22em; color: var(--blue); font-weight: 700;
+}
+.gate-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+.gate-card h1 {
+  margin: 14px 0 4px; font-size: 26px; font-weight: 900; letter-spacing: 0.06em;
+}
+.gate-card .sub { margin: 0 0 22px; font-size: 13px; color: var(--ink-3); }
+.gate-input {
+  width: 100%; padding: 12px 14px; font: inherit; font-size: 15px;
+  border: 1px solid var(--line-2); border-radius: 4px; outline: none;
+  background: var(--paper); text-align: center; letter-spacing: 0.08em;
+}
+.gate-input:focus { border-color: var(--red); background: var(--white); }
+.gate-btn {
+  width: 100%; margin-top: 12px; padding: 12px 16px;
+  font: inherit; font-size: 15px; font-weight: 700; letter-spacing: 0.06em;
+  background: var(--red); color: var(--white); border: 1px solid var(--red);
+  border-radius: 4px; cursor: pointer;
+}
+.gate-btn:hover { background: var(--red-2); }
+.gate-btn:disabled { opacity: 0.6; cursor: wait; }
+.gate-err { min-height: 20px; margin-top: 12px; font-size: 13px; color: var(--red); }
+.gate-foot { margin-top: 6px; font-size: 12px; color: var(--ink-3); }
+
+/* 解密进度 */
+.busy {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(244, 241, 234, 0.92);
+  display: grid; place-items: center;
+}
+.busy.hidden { display: none; }
+.busy-box {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: var(--white); border: 1px solid var(--line);
+  border-left: 4px solid var(--blue);
+  padding: 18px 26px; border-radius: 6px; font-size: 14px; color: var(--ink-2);
+  box-shadow: 0 10px 30px rgba(40, 40, 30, 0.12);
+}
+.spin {
+  width: 18px; height: 18px; border-radius: 50%; flex: none;
+  border: 2.5px solid var(--line-2); border-top-color: var(--red);
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 480px) {
+  .gate-card { padding: 30px 24px 24px; }
+}

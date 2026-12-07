@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>访问验证</title>
+<link rel="stylesheet" href="assets/gate.css">
+</head>
+<body>
+
+<div class="bg-fx"></div>
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-badge"><i></i>SCU LIBRARY · AI LITERACY</div>
+    <h1>课程工作台</h1>
+    <p class="sub">内容已加密存放 · 请输入访问密码解锁</p>
+    <input class="gate-input" id="gatePwd" type="password" placeholder="请输入访问密码" autocomplete="off">
+    <button class="gate-btn" id="gateGo">解锁并进入</button>
+    <div class="gate-err" id="gateErr"></div>
+    <div class="gate-foot">仅限课程助教使用 · 密码由课程组发放</div>
+  </div>
+</div>
+
+<div class="busy hidden" id="busy">
+  <div class="busy-box">
+    <span class="spin"></span>
+    <span id="busyText">正在解锁…</span>
+  </div>
+</div>
+
+<script src="assets/decrypt.js"></script>
+</body>
+</html>
