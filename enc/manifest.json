@@ -3,7 +3,7 @@
   "kdf": {
     "algo": "PBKDF2-SHA256",
     "iters": 300000,
-    "salt": "a1b3bf9fc51962fa5cf46386a63e2fcd"
+    "salt": "679627a5e96817cea86dc1079db877a7"
   },
   "canary": "scu-ai-literacy-gate-ok",
   "files": {

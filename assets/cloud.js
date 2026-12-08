@@ -24,6 +24,7 @@
      返回 { data, error }，error 为 { message } 或 null */
   function Query(table) {
     this.t = table;
+    this.params = [];      // 直接拼进查询串的原始参数（limit 等）
     this.filters = [];
     this._select = null;
     this._method = 'GET';
@@ -32,6 +33,8 @@
   }
   Query.prototype.select = function (cols) { this._select = cols || '*'; return this; };
   Query.prototype.eq = function (col, val) { this.filters.push({ c: col, v: val }); return this; };
+  Query.prototype.limit = function (n) { this.params.push('limit=' + parseInt(n, 10)); return this; };
+  Query.prototype.order = function (col, dir) { this.params.push('order=' + encodeURIComponent(col) + (dir === 'desc' ? '.desc' : '')); return this; };
   Query.prototype.insert = function (o) { this._method = 'POST'; this._body = o; return this; };
   Query.prototype.update = function (o) { this._method = 'PATCH'; this._body = o; return this; };
   Query.prototype['delete'] = function () { this._method = 'DELETE'; return this; };
@@ -40,7 +43,7 @@
 
   Query.prototype.exec = function () {
     var self = this;
-    var qs = [];
+    var qs = this.params.slice();
     if (this._select) qs.push('select=' + encodeURIComponent(this._select));
     this.filters.forEach(function (f) {
       qs.push(encodeURIComponent(f.c) + '=eq.' + encodeURIComponent(f.v));
