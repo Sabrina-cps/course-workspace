@@ -112,14 +112,20 @@
       var doc = new DOMParser().parseFromString(new TextDecoder().decode(pt), 'text/html');
 
       // 把页面里引用的加密资源换成本地 blob 地址（src / href / srcset）
-      // 大视频（mp4）不在此时解密：先出页面，后台解密完成后再挂载
+      // 大视频（mp4）先摘掉 src（防止浏览器去请求不存在的明文路径），
+      // 页面写完后后台解密、再挂回去
       var refs = doc.querySelectorAll('[src],[href],[srcset]');
       var jobs = [];
       Array.prototype.forEach.call(refs, function (el) {
         ['src', 'href', 'srcset'].forEach(function (attr) {
           var v = el.getAttribute(attr);
           if (!v || !manifest.files[v]) return;
-          if (/\.mp4$/.test(v)) return; // 视频走延迟装载
+          if (/\.mp4$/.test(v)) {
+            el.setAttribute('data-enc-attr', attr);
+            el.setAttribute('data-enc-src', v);
+            el.removeAttribute(attr);
+            return;
+          }
           jobs.push(function () {
             return blobFor(v).then(function (url) { el.setAttribute(attr, url); });
           });
@@ -136,16 +142,13 @@
 
       // 视频延迟解密：页面立即可用，解密完成后自动挂到对应元素上
       Array.prototype.forEach.call(
-        document.querySelectorAll('[src],[srcset]'),
+        document.querySelectorAll('[data-enc-src]'),
         function (el) {
-          ['src', 'srcset'].forEach(function (attr) {
-            var v = el.getAttribute(attr);
-            if (v && manifest.files[v] && /\.mp4$/.test(v)) {
-              blobFor(v).then(function (url) {
-                if (el.getAttribute(attr) === v) el.setAttribute(attr, url);
-              }).catch(function () {});
-            }
-          });
+          var v = el.getAttribute('data-enc-src');
+          var attr = el.getAttribute('data-enc-attr') || 'src';
+          blobFor(v).then(function (url) {
+            if (el.getAttribute('data-enc-src') === v) el.setAttribute(attr, url);
+          }).catch(function () {});
         }
       );
       if (window.__onGatePageLoad) window.__onGatePageLoad();
