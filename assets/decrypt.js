@@ -75,10 +75,25 @@
   }
 
   /* ---------- 大文件分块拉取 ----------
-     github.io 传大文件在境内极易中途停滞，改成 4MB 一块、Range 请求：
-     卡住的分块单独重试、单独换源，不从头来；镜像源优先（境内快）。 */
+     github.io 在境内极易中途停滞（大文件小文件都会偶发），
+     所有请求统一：超时保护 + 重试 + 镜像源优先（境内快）+ GitHub 回退。
+     大文件再叠加 4MB 分块，卡住的分块单独重试，不从头来。 */
   var CHUNK = 4 * 1024 * 1024;
   var CHUNK_TIMEOUT = 25000;
+  var SMALL_TIMEOUT = 12000;
+
+  // 镜像配置：解锁门页面注入（清单未加载前即可用），清单里也带一份
+  function mirrorUrls(rel) {
+    var cfg = window.__MIRROR__ ||
+      (manifest && manifest.mirror ? { base: manifest.mirror, query: manifest.mirrorQuery || '' } : null);
+    if (!cfg) return [];
+    return [cfg.base + rel + (cfg.query ? '?' + cfg.query : '')];
+  }
+
+  // enc/<rel> 的全部候选源：镜像在前，GitHub 兜底
+  function encSources(rel) {
+    return mirrorUrls(rel).concat(['enc/' + rel]);
+  }
 
   function fetchTimeout(url, opts, ms) {
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -88,6 +103,18 @@
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.arrayBuffer().then(function (b) { clearTimeout(timer); return b; });
       }, function (e) { clearTimeout(timer); throw e; });
+  }
+
+  // 小文件：逐源尝试，每源 2 次
+  async function fetchSmall(rel) {
+    var urls = encSources(rel), lastErr = null;
+    for (var s = 0; s < urls.length; s++) {
+      for (var t = 0; t < 2; t++) {
+        try { return await fetchTimeout(urls[s], {}, SMALL_TIMEOUT); }
+        catch (e) { lastErr = e; }
+      }
+    }
+    throw lastErr || new Error('拉取失败: ' + rel);
   }
 
   async function fetchRange(url, start, end) {
@@ -101,9 +128,7 @@
   }
 
   async function fetchLarge(rel, size, onProgress) {
-    var urls = [];
-    if (manifest.mirror) urls.push(manifest.mirror + rel + (manifest.mirrorQuery ? '?' + manifest.mirrorQuery : ''));
-    urls.push('enc/' + rel);
+    var urls = encSources(rel);
     var out = new Uint8Array(size);
     var done = 0;
     var nChunks = Math.ceil(size / CHUNK);
@@ -123,6 +148,19 @@
     return out.buffer;
   }
 
+  function loadManifest() {
+    // 清单：镜像优先（解锁门注入的配置此时已可用），GitHub 兜底
+    var urls = mirrorUrls('manifest.json').concat([MANIFEST_URL]);
+    var attempt = function (u) {
+      return fetchTimeout(u, {}, SMALL_TIMEOUT).then(function (b) {
+        return JSON.parse(new TextDecoder().decode(b));
+      });
+    };
+    return urls.reduce(function (p, u) {
+      return p.catch(function () { return attempt(u); });
+    }, attempt(urls[0]));
+  }
+
   // enc 文件布局：12 字节 IV + 16 字节 GCM tag + 密文
   async function decryptFile(path, key, onProgress) {
     var size = manifest.files[path] && manifest.files[path].size;
@@ -130,9 +168,7 @@
     if (size && size > CHUNK) {
       buf = new Uint8Array(await fetchLarge(path + '.enc', size, onProgress));
     } else {
-      var res = await fetch('enc/' + path + '.enc', { cache: 'no-cache' });
-      if (!res.ok) throw new Error('拉取失败: ' + path);
-      buf = new Uint8Array(await res.arrayBuffer());
+      buf = new Uint8Array(await fetchSmall(path + '.enc'));
     }
     var iv = buf.slice(0, 12), tag = buf.slice(12, 28), ct = buf.slice(28);
     var combined = new Uint8Array(ct.length + 16);
