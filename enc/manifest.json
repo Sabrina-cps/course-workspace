@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "kdf": {
+    "algo": "PBKDF2-SHA256",
+    "iters": 300000,
+    "salt": "105cc2f6fe1de283948116df4267dfa7"
+  },
+  "canary": "scu-ai-literacy-gate-ok",
+  "mirror": "https://scu-ai-literacy-ta.app.workbuddy.host/api/enc/",
+  "mirrorQuery": "sharecode=IJXHWWGJDD",
+  "files": {
+    "canary": {
+      "size": 51
+    },
+    "index.html": {
+      "size": 37147
+    },
+    "assets/app.js": {
+      "size": 36891
+    },
+    "assets/config.js": {
+      "size": 818
+    },
+    "assets/logo.png": {
+      "size": 35101
+    },
+    "assets/seal.png": {
+      "size": 14147
+    },
+    "assets/cover-desktop.jpg": {
+      "size": 166774
+    },
+    "assets/cover-mobile.jpg": {
+      "size": 178176
+    }
+  }
+}
