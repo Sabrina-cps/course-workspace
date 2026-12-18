@@ -58,8 +58,10 @@
   }
 
   // 当前奖项的重投状态：{ award: 奖项序号, round: 第几轮, groups: 参与重投的并列小组 }
+  // groups 非法（空/缺失）时视为无重投，避免历史脏数据卡死流程
   function revote() {
     if (!session || !session.revote || typeof session.revote !== 'object') return null;
+    if (!Array.isArray(session.revote.groups) || !session.revote.groups.length) return null;
     return session.revote.award === (session.active_award || 0) ? session.revote : null;
   }
 
